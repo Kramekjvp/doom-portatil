@@ -23,7 +23,8 @@ histórico: `docs/historico.md`.
 ## Regras do código
 
 - Cada camada só conhece a de baixo. **Jogos nunca leem GPIO nem falam com a tela**: só usam
-  `game_api` (`game.h`, `input.h`, `gfx.h`). Só `lcd_i80` e `input_gpio` tocam hardware.
+  `game_api` (`game.h`, `input.h`, `gfx.h`). Só os drivers (`lcd_spi`, `lcd_i80`, `input_mcp23017`,
+  `input_gpio`) tocam hardware.
 - A lista de jogos existe num lugar só: `components/game_registry`.
 - Validar no PC (`host_test`, `sim`) antes de ir à placa; o simulador compila os mesmos fontes.
 - Comentários e mensagens em C/Makefile/shell ficam **sem acento** (evita problema de
@@ -41,8 +42,8 @@ histórico: `docs/historico.md`.
 
 - **Na placa só rodou o firmware sem o Doom, até o launcher (log serial).** Sem imagem na tela;
   o que está "PC" ou "compila" pode falhar no hardware.
-- **CIMA e SELECT vêm desligados** (GPIO `-1`) no `input_gpio`: sem GPIO atribuído não há como
-  andar para a frente no Doom. Ver `hardware/pinos.md`.
+- **Botões:** padrão é o MCP23017 (I²C SDA 6, SCL 7, 0x20; **RESET do chip no 3V3**). No GPIO direto,
+  CIMA = 4 e SELECT = 5 desde 16/11; um `sdkconfig` antigo pode ter `-1`. Ver `hardware/pinos.md`.
 - **Tela paralela (shield):** fiação, alimentação e sinais chegam ao shield, mas **o painel não
   responde** (`docs/bancada.md`). Não culpe o driver `lcd_i80`: o teste por GPIO simples também falha.
 - **RD do shield:** com RD baixo os buffers de dados invertem o sentido e brigam com o ESP32

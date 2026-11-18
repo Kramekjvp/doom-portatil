@@ -1,12 +1,12 @@
 menu "Entrada: botoes em GPIO direto"
 
     comment "Cada botao liga o GPIO ao GND (usa pull-up interno). -1 = botao ausente."
-    comment "Pinos propostos evitam os da tela (4-10, 14-18, 21) e os reservados do S3 N16R8."
+    comment "Pinos propostos evitam os da tela SPI (9-14) e os reservados do S3 N16R8. Com o shield paralelo, 4 e 5 conflitam: mude CIMA e SELECT."
 
     config INPUT_GPIO_UP
         int "GPIO do botao CIMA"
         range -1 48
-        default -1
+        default 4
 
     config INPUT_GPIO_DOWN
         int "GPIO do botao BAIXO"
@@ -41,6 +41,6 @@ menu "Entrada: botoes em GPIO direto"
     config INPUT_GPIO_SELECT
         int "GPIO do botao SELECT (sair para o launcher)"
         range -1 48
-        default -1
+        default 5
 
 endmenu

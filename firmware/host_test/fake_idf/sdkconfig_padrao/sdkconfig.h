@@ -1,0 +1,31 @@
+/*
+ * sdkconfig.h do host_test: os PADROES do Kconfig (tela SPI, botoes no MCP23017 e em GPIO).
+ * Para testar a configuracao que voce gravou na placa, use o sdkconfig.h do build:
+ *   make test_lcd_spi SDKCONFIG_DIR=../build/config
+ */
+#pragma once
+#define CONFIG_PORTATIL_TELA_SPI 1
+#define CONFIG_PORTATIL_TELA_DE_TESTE 1
+#define CONFIG_LCD_SPI_PIN_CS 10
+#define CONFIG_LCD_SPI_PIN_MOSI 11
+#define CONFIG_LCD_SPI_PIN_SCLK 12
+#define CONFIG_LCD_SPI_PIN_DC 9
+#define CONFIG_LCD_SPI_PIN_RST 14
+#define CONFIG_LCD_SPI_PIN_BL -1
+#define CONFIG_LCD_SPI_CLK_HZ 20000000
+#define CONFIG_LCD_SPI_MADCTL 0x48
+#define CONFIG_LCD_SPI_MADCTL_LANDSCAPE 0x28
+#define CONFIG_PORTATIL_BOTOES_MCP23017 1
+#define CONFIG_INPUT_MCP_PIN_SDA 6
+#define CONFIG_INPUT_MCP_PIN_SCL 7
+#define CONFIG_INPUT_MCP_ADDR 0x20
+#define CONFIG_INPUT_MCP_FREQ_HZ 100000
+#define CONFIG_INPUT_MCP_PULLUP_INTERNO 1
+#define CONFIG_INPUT_GPIO_UP 4
+#define CONFIG_INPUT_GPIO_DOWN 1
+#define CONFIG_INPUT_GPIO_LEFT 2
+#define CONFIG_INPUT_GPIO_RIGHT 42
+#define CONFIG_INPUT_GPIO_A 41
+#define CONFIG_INPUT_GPIO_B 40
+#define CONFIG_INPUT_GPIO_START 39
+#define CONFIG_INPUT_GPIO_SELECT 5

@@ -1,0 +1,36 @@
+menu "Entrada: botoes no MCP23017 (I2C)"
+
+    comment "Botoes na porta A: GPA0=CIMA GPA1=BAIXO GPA2=ESQ GPA3=DIR GPA4=A GPA5=B GPA6=START GPA7=SELECT, cada um ao GND."
+    comment "RESET do MCP23017 (pino 18) no 3V3 e A0..A2 no GND (endereco 0x20)."
+
+    config INPUT_MCP_PIN_SDA
+        int "GPIO do SDA"
+        range 0 48
+        default 6
+
+    config INPUT_MCP_PIN_SCL
+        int "GPIO do SCL"
+        range 0 48
+        default 7
+
+    config INPUT_MCP_ADDR
+        hex "Endereco I2C (0x20 + A2A1A0)"
+        range 0x20 0x27
+        default 0x20
+
+    config INPUT_MCP_FREQ_HZ
+        int "Clock do I2C (Hz)"
+        range 10000 400000
+        default 100000
+        help
+            100 kHz e folgado: ler a porta A leva ~0,3 ms por quadro.
+            Com fios longos e so os pull-ups internos, fique em 100 kHz.
+
+    config INPUT_MCP_PULLUP_INTERNO
+        bool "Ligar os pull-ups internos do ESP32 no SDA/SCL"
+        default y
+        help
+            Os internos (~45 kOhm) bastam a 100 kHz com fios curtos. O ideal e um
+            resistor de 4,7 kOhm do SDA e do SCL ao 3V3 (muitos modulos ja trazem).
+
+endmenu
