@@ -1,7 +1,10 @@
 # --- ESP-IDF (firmware/) ---
 build/
+build_esp32/
 sdkconfig
 sdkconfig.old
+sdkconfig.esp32
+sdkconfig.esp32.old
 managed_components/
 dependencies.lock
 
@@ -19,12 +22,16 @@ firmware/host_test/test_input
 firmware/host_test/test_core
 firmware/host_test/test_game
 firmware/host_test/test_launcher
+firmware/host_test/test_lcd_spi
+firmware/host_test/test_mcp
+firmware/host_test/test_pinos
 firmware/host_test/*.exe
 firmware/sim/build/
 firmware/sim/build_headless/
 firmware/sim/shots/
 firmware/sim/.savegame/
 firmware/sim/default.cfg
+firmware/sim/plano_b/
 
 # --- Dados de jogo: nao entram no git (WAD do Doom, ROMs) ---
 *.wad

@@ -42,7 +42,11 @@ e, em qualquer caso, demonstração pelo simulador.
 - [x] **placa** — GPIO 16 da placa não sobe: LCD_D5 movido para o GPIO 12
 - [ ] **Bloqueado:** ver imagem na tela física (depende da contingência abaixo)
 - [ ] Conferir visualmente o cabo flexível do shield paralelo (5 minutos; ainda não feito)
-- [ ] Botões em GPIO direto: atribuir GPIO a CIMA (padrão: desligado) e testar menu e Tetris
+- [x] **escrito** — CIMA = GPIO 4 e SELECT = GPIO 5 (livres com a tela SPI); `test_pinos` confere (16/11)
+- [x] **PC** — `input_mcp23017` (8 botões na porta A do MCP23017, I²C SDA 6 / SCL 7, 0x20), escolhido no
+  `menuconfig` (padrão) no lugar do `input_gpio`; `host_test/test_mcp` com modelo do chip; firmware
+  sem o Doom **compila** com ele (16/11)
+- [ ] **placa** — ligar o MCP23017 e os 8 botões e testar menu, Tetris e Doom
 - [ ] Doom na placa: o link **estoura a DRAM em 31.728 bytes** (build com Doom, 13/11).
   Caminho previsto: `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY` e `.bss` do Doom na PSRAM
 - [ ] Gravar o `doom1.wad` na partição `wad` e rodar o Doom
@@ -51,16 +55,18 @@ e, em qualquer caso, demonstração pelo simulador.
 ## Fase 2 — Contingência da tela (ADR-0013)
 - [ ] Decidir e, se for o caso, comprar o módulo ILI9341 SPI de 2,8" (conferir: ILI9341, SPI,
   pinos soldados, entrega até segunda-feira 16/11)
-- [ ] Componente `lcd_spi` com o contrato de `gfx.h` e escolha no `menuconfig` (reaproveita a
-  inicialização do ILI9341)
+- [x] **PC** — componente `lcd_spi` com o contrato de `gfx.h` e escolha no `menuconfig`; o `lcd_spi.c`
+  real roda no `host_test/test_lcd_spi` contra um modelo do ILI9341: init, cores, ordem dos bytes,
+  recorte e paisagem corretos (16/11). `test_pinos` confere o `sdkconfig` gravado: sem conflito
+- [ ] **placa** — tela segue branca com o firmware SPI (16/11). Software descartado no PC; próximo passo:
+  `tools/lcd_teste_spi` (lê o ID pelo SDO e desenha por GPIO lento) e caminhada de pinos no módulo.
+  GPIO 11 (MOSI) nunca foi medido nesta placa
 - [ ] Teste de cores por SPI na placa
 - [ ] Launcher, Tetris e Doom na tela nova
 
 ## Fase 3 — Botões definitivos
-- [ ] Decidir: MCP23017 (ADR-0012) ou botões em GPIO direto. Com a tela SPI sobram 8 GPIOs, e o
-  GPIO direto talvez baste no MVP
-- [ ] Se for MCP23017: pinos I²C do S3 e endereço (`hardware/pinos.md`); componente
-  `input_mcp23017` com a mesma interface de `input_gpio`
+- [x] MCP23017 (ADR-0012), com o GPIO direto como alternativa no `menuconfig`
+- [x] **PC** — pinos I²C (SDA 6, SCL 7), endereço 0x20 e componente `input_mcp23017` (`hardware/pinos.md`)
 - [ ] Jogar o Doom inteiro pelos botões físicos (RF02)
 
 ## Fase 4 — Software já escrito (resumo)
@@ -69,7 +75,8 @@ e, em qualquer caso, demonstração pelo simulador.
 - [x] **PC** — regras, fluxo e desenho do Tetris (`host_test`)
 - [x] **PC** — Doom (`doom_game`) e simulador (`firmware/sim/`), com WAD real
 - [ ] Doom na placa: os objetos compilam, **o link falha por DRAM** (Fase 1)
-- [ ] **PC** — `lcd_spi` (Fase 2)
+- [x] **PC** — `lcd_spi` (Fase 2, `host_test/test_lcd_spi`)
+- [x] **PC** — barras de teste do `main.c`: a linha 212 ficava preta (azul começava em `2*h/3`); corrigido
 
 ## Fase 5 — Energia (SEM DECISÃO: RF04 e RF05)
 - [ ] Decidir se bateria e desligamento seguro entram no MVP e como (ADR-0012)
@@ -83,6 +90,16 @@ e, em qualquer caso, demonstração pelo simulador.
 
 ## Fase 7 — Fechamento (18/11)
 - [ ] Demonstração pelo **simulador** (Doom, Tetris e launcher) como garantia: gravar também um vídeo
+- [x] **PC** — Plano B pronto (`docs/plano-b.md`): `firmware/sim/rodar_simulador.bat` abre o simulador com
+  dois cliques e `empacotar_plano_b.bat` monta a pasta do pendrive (exe + SDL2.dll + WAD). Em 17/11: recompilado,
+  `make test-headless` passou e a pasta solta abriu o Doom a 63 quadros/s fora do MSYS2
+- [x] **Placa (tela)** — Reserva no ESP32-WROOM-32U (`firmware/compilar_esp32.ps1`, pinos em `hardware/pinos.md`):
+  menu + Tetris sem o Doom, 4 MB de flash, sem PSRAM. Em 17/11 compilou (194 KB), os testes do PC da tela e do
+  MCP23017 passaram com os pinos novos, gravou na COM6 e o **menu apareceu na tela**. Na placa de expansão, os
+  fios de dados vão na fileira **S** de cada GPIO (V = alimentação, G = GND)
+- [x] **Placa** — Botões direto nos GPIO do ESP32 (32, 33, 25, 14, 16, 17, 4, 13; `hardware/pinos.md`):
+  o MCP23017 se danificou num curto em 17/11. Em 17/11, na placa: menu na tela, entrar no Tetris e jogar com os
+  botões funcionou. No menu a seleção não se move porque, sem o Doom, ele tem um único item (o Tetris)
 - [ ] Relatório e slides: arquitetura, decisões e o **diagnóstico da bancada** (`docs/bancada.md`)
   como resultado, inclusive o caminho Raspberry Pi → dois ESP32 → S3 único → tela SPI
 - [ ] Ensaiar a apresentação

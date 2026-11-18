@@ -1,0 +1,35 @@
+# ESP32 classico (ESP32-WROOM-32U em placa de expansao): reserva para a apresentacao.
+# O ESP-IDF aplica este arquivo DEPOIS do sdkconfig.defaults quando o alvo e esp32.
+# Compile com firmware/compilar_esp32.ps1 (build_esp32/ e sdkconfig.esp32 separados do S3).
+# Sem o Doom: sem PSRAM, 520 KB de RAM e 4 MB de flash nao comportam o motor nem o WAD.
+
+# WROOM-32U: 4 MB de flash, sem PSRAM.
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+# CONFIG_SPIRAM is not set
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_esp32.csv"
+
+# Pinos: no ESP32 classico os GPIO 6..11 sao da flash interna (usar trava a placa).
+# Tela nos pinos do VSPI; DC e RESET em pinos livres sem funcao de boot.
+CONFIG_LCD_SPI_PIN_CS=5
+CONFIG_LCD_SPI_PIN_MOSI=23
+CONFIG_LCD_SPI_PIN_SCLK=18
+CONFIG_LCD_SPI_PIN_DC=27
+CONFIG_LCD_SPI_PIN_RST=26
+CONFIG_LCD_SPI_PIN_BL=-1
+# I2C nos pinos usuais do ESP32 (SDA 21, SCL 22), se voltar a usar o MCP23017.
+CONFIG_INPUT_MCP_PIN_SDA=21
+CONFIG_INPUT_MCP_PIN_SCL=22
+
+# Botoes direto nos GPIO (o MCP23017 da montagem se danificou num curto em 17/11).
+# Cada botao liga o GPIO ao GND; pull-up interno. Sem pinos de boot (0, 2, 5, 12, 15)
+# e sem os so-entrada (34-39, que nao tem pull-up).
+# CONFIG_PORTATIL_BOTOES_MCP23017 is not set
+CONFIG_PORTATIL_BOTOES_GPIO=y
+CONFIG_INPUT_GPIO_UP=32
+CONFIG_INPUT_GPIO_DOWN=33
+CONFIG_INPUT_GPIO_LEFT=25
+CONFIG_INPUT_GPIO_RIGHT=14
+CONFIG_INPUT_GPIO_A=16
+CONFIG_INPUT_GPIO_B=17
+CONFIG_INPUT_GPIO_START=4
+CONFIG_INPUT_GPIO_SELECT=13
