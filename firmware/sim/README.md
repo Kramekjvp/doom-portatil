@@ -14,6 +14,12 @@ make
 ./build/portatil_sim.exe --game doom --wad C:/caminho/doom1.wad     # so o Doom
 ./build/portatil_sim.exe --game tetris                              # so o Tetris
 ```
+Sem terminal: dois cliques em `rodar_simulador.bat` (ou `rodar_simulador.bat doom`). Para levar no
+pendrive: `empacotar_plano_b.bat E:\DoomPortatil` (exe + `SDL2.dll` + WAD; roda sem MSYS2). Ver `docs/plano-b.md`.
+
+No Linux (Arch: `sudo pacman -S --needed base-devel sdl2-compat`): `sh rodar_simulador.sh` compila na primeira vez e abre
+(`sh rodar_simulador.sh doom` para ir direto ao Doom). Ainda não testado num Linux de verdade (17/11).
+
 Sem SDL2: `make headless` (só modo `--headless`). `make clean` limpa tudo.
 
 ## Teclado
