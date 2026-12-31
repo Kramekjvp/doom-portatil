@@ -1,7 +1,8 @@
 # ADR-0011: Launcher e firmware único
 
 ## Status
-Proposta — validada no simulador e no host_test; falta compilar para a placa.
+Aceita — 2026-12-31. O launcher rodou na placa em 17/11/2026, com imagem na tela e o Tetris jogado
+pelos botões (ESP32-WROOM-32U). Falta a volta ao menu depois do Doom, que depende do Doom na placa.
 Concretiza o item "launcher" da ADR-0005.
 
 Atualização 2026-11-12 (reorganização do repositório): `app/` virou a raiz de

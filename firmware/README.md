@@ -29,7 +29,8 @@ main/ (laço de quadros na placa)        sim/sim_main.c (laço no PC)
 | `launcher` | Menu de jogos (é um `game_ops_t`); recebe a lista de quem monta o firmware (ADR-0011) |
 | `game_registry` | **Única** lista de jogos e da ordem do menu; usada pela placa e pelo simulador |
 | `lcd_i80` | Driver ILI9341 (esp_lcd i80 + DMA); implementa o backend de `gfx.h` |
-| `input_gpio` | Botões em GPIO direto (bancada). Será trocado pelo MCP23017 sem mexer nos jogos |
+| `input_mcp23017` | Botões no expansor MCP23017 (I²C), padrão. Escolha no `menuconfig` ("Botoes do console") |
+| `input_gpio` | Botões em GPIO direto (bancada), alternativa ao MCP23017 |
 
 Jogo novo: criar o componente (`game_ops_t`) e acrescentar **uma linha** em
 `components/game_registry/game_registry.c`.
@@ -50,6 +51,10 @@ idf.py monitor
   PowerShell `$env:PORTATIL_SEM_DOOM = "1"`, depois `idf.py reconfigure` e `idf.py build`.
   Para voltar ao normal: `$env:PORTATIL_SEM_DOOM = "0"` e `idf.py reconfigure`. Compilou, gravou e
   rodou até o launcher em 13/11.
+- **ESP32 clássico (WROOM-32U), reserva**: `.\compilar_esp32.ps1` compila menu + Tetris sem o Doom em
+  `build_esp32\` com `sdkconfig.esp32` (o build do S3 não é tocado); `.\compilar_esp32.ps1 -Porta COM6`
+  grava e abre o monitor. Pinos diferentes dos do S3: ver `hardware/pinos.md`. Se o PC ficar sem memória
+  na primeira compilação, continue com `ninja -C build_esp32 -j4` no terminal do ESP-IDF.
 - Doom: `git submodule update --init --recursive` e `sh tools/preparar_wad.sh CAMINHO/doom1.wad`
   (valida o WAD e o copia para `wad/doom1.wad`). O WAD **não** vai para o git.
   O `doom1.wad` usado nos testes (4.196.020 bytes) é detectado pelo motor como v1.8: roda,
@@ -94,12 +99,19 @@ Riscos abaixo ainda **não verificados**:
 (sem `lcd_i80`): lê o ID do controlador, desenha cores ou caminha pelos pinos para medir com
 multímetro. Pinos fixos no código (D5 = GPIO 12). Resultados: `docs/bancada.md`.
 
+`tools/lcd_teste_spi/` faz o mesmo para o **módulo SPI**: lê ID e estado de energia do painel pelo
+fio SDO (GPIO 13, opcional), desenha cores por GPIO lento (~250 kHz) e tem uma caminhada de pinos
+(`MODO_CAMINHADA 1`). Se o `host_test/test_lcd_spi` passa e a tela segue branca, comece por ele.
+
 ## Testes e simulador no PC (sem hardware)
 
 Requer gcc (MSYS2 UCRT64, WSL ou Linux).
 
 ```bash
-cd firmware/host_test && make                       # entrada, regras do Tetris, launcher e fluxo do jogo
+cd firmware/host_test && make                       # entrada, Tetris, launcher, tela SPI (lcd_spi) e pinos
+make test_lcd_spi SDKCONFIG_DIR=../build/config     # driver SPI com o sdkconfig.h do build gravado
+make test_mcp                                       # botões no MCP23017 (modelo do chip no I2C falso)
+make test_pinos SDKCONFIG=../sdkconfig              # pinos do sdkconfig gravado (proibidos, GPIO 16, conflitos)
 make SAN="-fsanitize=address,undefined"             # só Linux/WSL: acha estouro de índice e UB
 
 cd firmware/sim && make                             # simulador com janela (precisa do SDL2)

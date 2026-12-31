@@ -1,5 +1,5 @@
 /*
- * Firmware unico do console: tela (lcd_spi ou lcd_i80) + input_gpio + launcher + jogos.
+ * Firmware unico do console: tela (lcd_spi ou lcd_i80) + botoes (MCP23017 ou GPIO) + launcher + jogos.
  * Faz o papel de "dono do laco de quadros" (no PC, quem faz isso e o sim/sim_main.c).
  * A lista de jogos vem do componente game_registry: a MESMA na placa e no simulador.
  *
@@ -16,7 +16,15 @@
 #include "game.h"
 #include "gfx.h"
 #include "input.h"
+#if CONFIG_PORTATIL_BOTOES_GPIO
 #include "input_gpio.h"
+#define BOTOES_INICIAR() input_gpio_init()
+#define BOTOES_LER()     input_gpio_read()
+#else
+#include "input_mcp23017.h"
+#define BOTOES_INICIAR() input_mcp23017_init()
+#define BOTOES_LER()     input_mcp23017_read()
+#endif
 #if CONFIG_PORTATIL_TELA_SPI
 #include "lcd_spi.h"
 #define TELA_INICIAR() lcd_spi_init()
@@ -37,7 +45,7 @@ static void tela_de_teste(void)
     const int w = gfx_width(), h = gfx_height();
     gfx_fill_rect(0,         0, w, h / 3,             GFX_RGB565(255, 0, 0));
     gfx_fill_rect(0,     h / 3, w, h / 3,             GFX_RGB565(0, 255, 0));
-    gfx_fill_rect(0, 2 * h / 3, w, h - 2 * (h / 3),   GFX_RGB565(0, 0, 255));
+    gfx_fill_rect(0, 2 * (h / 3), w, h - 2 * (h / 3), GFX_RGB565(0, 0, 255));
     gfx_fill_rect(0, 0, 24, 24, GFX_RGB565(255, 255, 255));
 }
 
@@ -50,7 +58,7 @@ static void roda_jogo(const game_ops_t *g)
     uint32_t anterior = (uint32_t)(esp_timer_get_time() / 1000);
     for (bool rodando = true; rodando; ) {
         const uint32_t agora = (uint32_t)(esp_timer_get_time() / 1000);
-        input_state_update(&in, input_gpio_read());
+        input_state_update(&in, BOTOES_LER());
         const game_ctx_t ctx = {
             .in = &in, .now_ms = agora, .dt_ms = agora - anterior, .entropy = esp_random(),
         };
@@ -65,7 +73,9 @@ static void tarefa_jogo(void *arg)
 {
     (void)arg;
     ESP_ERROR_CHECK(TELA_INICIAR());
-    ESP_ERROR_CHECK(input_gpio_init());
+    /* Botoes com defeito nao derrubam o console: a tela segue funcionando e o log diz o que houve */
+    const esp_err_t err_botoes = BOTOES_INICIAR();
+    if (err_botoes != ESP_OK) ESP_LOGE(TAG, "botoes nao iniciaram (%s); seguindo sem botoes", esp_err_to_name(err_botoes));
 
 #if CONFIG_PORTATIL_TELA_DE_TESTE
     tela_de_teste();

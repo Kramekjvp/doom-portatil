@@ -14,6 +14,19 @@ menu "Portatil (firmware unico)"
             bool "Shield ILI9341 paralelo 8 bits (ADR-0008)"
     endchoice
 
+    choice PORTATIL_BOTOES
+        prompt "Botoes do console"
+        default PORTATIL_BOTOES_MCP23017
+        help
+            De onde vem a leitura dos 8 botoes. Os jogos nao mudam (mascara de input.h).
+
+        config PORTATIL_BOTOES_MCP23017
+            bool "Expansor MCP23017 por I2C (ADR-0012)"
+
+        config PORTATIL_BOTOES_GPIO
+            bool "GPIO direto (bancada)"
+    endchoice
+
     config PORTATIL_TELA_DE_TESTE
         bool "Mostrar barras R/G/B por 2,5 s ao ligar (confere fiacao, cor e orientacao)"
         default y

@@ -21,7 +21,9 @@ BUILD    = build
 EXE      = $(BUILD)/portatil_sim
 HASH     = \#
 
-ifeq ($(OS),Windows_NT)
+# Windows: pela variavel OS (cmd/PowerShell) ou pelo uname (shell do MSYS2, que nao exporta OS)
+UNAME_S := $(shell uname -s 2>/dev/null)
+ifneq ($(filter Windows_NT,$(OS))$(findstring MINGW,$(UNAME_S))$(findstring MSYS,$(UNAME_S)),)
   EXE   := $(EXE).exe
   WINLIBS = -lwinmm
 endif
@@ -29,8 +31,9 @@ endif
 # SDL2: usado se o sdl2-config existir (ou forcado com SDL=0 / SDL=1)
 SDL ?= auto
 ifeq ($(SDL),auto)
-  SDL_CFLAGS := $(shell sdl2-config --cflags 2>/dev/null)
-  SDL_LIBS   := $(shell sdl2-config --libs 2>/dev/null)
+  # sdl2-config; se nao existir, pkg-config (algumas distros Linux so trazem o .pc)
+  SDL_CFLAGS := $(shell sdl2-config --cflags 2>/dev/null || pkg-config --cflags sdl2 2>/dev/null)
+  SDL_LIBS   := $(shell sdl2-config --libs 2>/dev/null || pkg-config --libs sdl2 2>/dev/null)
 else ifeq ($(SDL),1)
   SDL_CFLAGS := $(shell sdl2-config --cflags)
   SDL_LIBS   := $(shell sdl2-config --libs)

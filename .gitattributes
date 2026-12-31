@@ -1,6 +1,8 @@
 # Fins de linha: o repositorio guarda LF; no Windows o git nao converte para CRLF.
 * text=auto eol=lf
 *.sh text eol=lf
+# .bat precisa de CRLF: com LF o cmd.exe erra rotulos e goto
+*.bat text eol=crlf
 *.png binary
 *.ppm binary
 *.wad binary

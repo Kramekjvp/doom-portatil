@@ -1,32 +1,32 @@
 # Lista de componentes (BOM)
 
-Atualizada em 2026-11-12 (ADR-0012: ESP32-S3 único). Os preços são as estimativas
-originais; confira os valores reais pagos.
+Atualizada em 2026-12-31 (ADR-0014: PCB integrada com bateria). A lista de compras detalhada, com
+quantidades e a ordem das compras, está em `docs/plano-prototipo.md`; aqui fica o resumo do que o
+console usa. Os preços são estimativas: confira os valores reais pagos.
 
-## MVP — Doom funcionando no hardware
+## Em mãos
 
-| Item | Preço estimado | Onde comprar |
+| Item | Situação |
+| :--- | :--- |
+| ESP32-S3 N16R8 DevKitC | pinos **sem solda** (causa das falhas de 17/11); soldar antes das compras |
+| Módulo TFT 2,8" ILI9341 SPI (ADR-0013) | funcionou na placa em 17/11 |
+| ESP32-WROOM-32U em placa de expansão | reserva: launcher e Tetris, sem Doom |
+| Shield TFT 2,4" paralelo (ADR-0008) | fora do projeto: o painel não respondeu |
+| MCP23017 | queimado num curto em 17/11; fora do projeto |
+
+## Protótipo com PCB (ADR-0014)
+
+| Item | Preço estimado | Observação |
 | :--- | :--- | :--- |
-| ESP32-S3 N16R8 DevKitC | R$ 85–120 | Mercado Livre, Curto Circuito, Usinainfo, SmartKits |
-| Shield TFT 2,4" ILI9341, paralelo de 8 bits (já em mãos, ADR-0008) | — | — |
-| Expansor de I/O MCP23017 (I²C) — botões | a preencher | — |
-| Bateria LiPo (1000–2000 mAh) — *depende da decisão de RF04* | R$ 30–60 | Mercado Livre, lojas de drone/RC |
-| Módulo TP4056 (carregador) — *idem* | R$ 5–15 | Qualquer loja de eletrônica |
-| Regulador de tensão | R$ 10–25 | Idem |
-| 8 botões táteis (D-pad + A/B/Start/Select) | R$ 8–20 | Idem (o kit todo) |
-| Botão/chave física de power | R$ 3–10 | Idem |
-| Resistores (divisor de tensão da bateria — *depende de RF04*) | ~R$ 2 | Idem |
-| Cabo USB-C | R$ 15–30 | Idem |
-| Protoboard/perfboard, fios, conectores | R$ 30–60 | Idem |
+| Validação na placa perfurada (LiPo com proteção, TP4056, LDO 3,3 V, MOSFET P, Schottky, chave, botões 12×12, perfurada, barras de pinos) | R$ 150–220 | lista em `docs/plano-prototipo.md` |
+| PCB: 5 placas, 2 montadas pela fábrica (ESP32-S3-WROOM-1 N16R8, carregador, LDO, divisão de carga), frete econômico | R$ 350–500 | orçamento real no site antes do pedido |
+| Impostos de importação | R$ 100–250 | conferir as regras vigentes |
+| Case (filamento da impressora do departamento, ou acrílico/MDF cortado) | R$ 0–100 | depois da PCB |
+| **Total** | **R$ 600–1.070** | teto: R$ 1.000 |
 
-O ESP32-C3 e a tela SPI saíram do BOM (ADR-0012 e ADR-0008). O subtotal anterior
-(R$ 280–500) incluía os dois: recalcule com os preços reais.
+## Depois (espaço já previsto na PCB, ou fora desta versão)
 
-## Extensão condicional (Game Boy, áudio, armazenamento)
-
-| Item | Preço estimado | Onde comprar |
+| Item | Preço estimado | Observação |
 | :--- | :--- | :--- |
-| Amplificador MAX98357A (I²S) | R$ 20–40 | AliExpress / conferir lojas nacionais |
-| Alto-falante pequeno 3–4 Ω, 3 W | R$ 10–25 | Mercado Livre |
-| Leitor de cartão microSD (SPI) — *o shield da tela já tem slot; conferir pinos antes de comprar módulo* | R$ 10–20 | Mercado Livre, Curto Circuito |
-| Cartão microSD (8–32 GB) | R$ 25–40 | Qualquer loja |
+| Amplificador MAX98357A (I²S) + alto-falante 8 Ω 0,5–1 W | R$ 20–40 | espaço na PCB, sem montar na v1 |
+| Leitor e cartão microSD | R$ 35–60 | fora desta versão |

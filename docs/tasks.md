@@ -1,6 +1,8 @@
 # Quadro de tarefas
 
-Reescrito em 2026-11-14, depois da bancada da tela (`docs/bancada.md`). **Prazo: apresentação em 18/11/2026.**
+Reescrito em 2026-11-14, depois da bancada da tela (`docs/bancada.md`). A apresentação de 18/11/2026 passou
+(console no ESP32-WROOM-32U, ver Fase 7). **Próxima meta: o protótipo com PCB própria** (Fase 9), com
+Doom e emulador de Game Boy na placa e bateria: decisões, sequência e compras em **`docs/plano-prototipo.md`**.
 
 `[x]` = feito no nível indicado · `[ ]` = pendente. Níveis de prova, do mais fraco ao mais forte:
 
@@ -13,18 +15,17 @@ Reescrito em 2026-11-14, depois da bancada da tela (`docs/bancada.md`). **Prazo:
 
 ## Onde estamos em uma frase
 
-O firmware único (sem o Doom) roda na placa até o launcher, mas **o painel do shield paralelo
-não responde** (diagnóstico completo em `docs/bancada.md`). Contingência: módulo SPI (ADR-0013)
-e, em qualquer caso, demonstração pelo simulador.
+Em 17/11/2026 o launcher e o Tetris rodaram **na placa** (ESP32-WROOM-32U, tela SPI, botões em GPIO);
+o S3 voltou para a gaveta por estar com os pinos sem solda. Próximos passos: soldar o S3, esquema da
+PCB no KiCad, revisão com o professor, Doom na placa, bateria e emulador (`docs/plano-prototipo.md`).
 
 ## Repositório (fazer primeiro)
-- [ ] Commitar as correções já aplicadas na máquina local, que **ainda não estão no git**:
-  `firmware/main/CMakeLists.txt` (`PRIV_REQUIRES esp_timer esp_system esp_hw_support log`),
-  `firmware/components/game_registry/CMakeLists.txt` (opção por variável de ambiente) e a pasta
-  `tools/lcd_teste_gpio/`
-- [ ] Mudar o padrão `LCD_I80_PIN_D5` de 16 para 12 em `components/lcd_i80/Kconfig` (o GPIO 16 da
-  placa não sobe) e atualizar `hardware/pinos.md` se mudar de novo
-- [ ] Merge do branch `chore/reorganizacao` na `master`, se ainda não foi feito (só o Kramek e você usam o repositório)
+- [x] Commitar as correções que estavam só na máquina local (`main/CMakeLists.txt`,
+  `game_registry/CMakeLists.txt`, `tools/lcd_teste_gpio/`): conferido no git em 31/12
+- [x] ~~Mudar o padrão `LCD_I80_PIN_D5` de 16 para 12~~: dispensado, a tela paralela saiu do projeto
+  (ADR-0008 superada). O padrão segue 16 no `Kconfig` do `lcd_i80`, que fica só como histórico
+- [ ] Merge do branch `chore/reorganizacao` na `master`. Em 31/12 o branch estava 10 commits à frente da
+  `master` e 3 commits à frente do `origin` (sem push)
 
 ## Fase 0 — Fundação
 - [x] Estrutura do repositório e reorganização de 2026-11-12 (`docs/historico.md`)
@@ -40,9 +41,14 @@ e, em qualquer caso, demonstração pelo simulador.
 - [x] **placa** — diagnóstico da tela paralela (`docs/bancada.md`): fiação, alimentação e sinais
   chegam ao shield, **mas o painel não responde** (ID constante, tela sempre branca)
 - [x] **placa** — GPIO 16 da placa não sobe: LCD_D5 movido para o GPIO 12
-- [ ] **Bloqueado:** ver imagem na tela física (depende da contingência abaixo)
-- [ ] Conferir visualmente o cabo flexível do shield paralelo (5 minutos; ainda não feito)
-- [ ] Botões em GPIO direto: atribuir GPIO a CIMA (padrão: desligado) e testar menu e Tetris
+- [x] **placa** — imagem na tela física: com o módulo SPI, em 17/11 (Fase 2)
+- [x] ~~Conferir o cabo flexível do shield paralelo~~: dispensado, a tela paralela saiu do projeto
+- [x] **escrito** — CIMA = GPIO 4 e SELECT = GPIO 5 (livres com a tela SPI); `test_pinos` confere (16/11)
+- [x] **PC** — `input_mcp23017` (8 botões na porta A do MCP23017, I²C SDA 6 / SCL 7, 0x20), escolhido no
+  `menuconfig` (padrão) no lugar do `input_gpio`; `host_test/test_mcp` com modelo do chip; firmware
+  sem o Doom **compila** com ele (16/11)
+- [x] ~~**placa** — ligar o MCP23017 e os 8 botões~~: o MCP23017 queimou num curto em 17/11 e saiu do
+  projeto (ADR-0014). Os 8 botões direto nos GPIO funcionaram com menu e Tetris (Fase 7)
 - [ ] Doom na placa: o link **estoura a DRAM em 31.728 bytes** (build com Doom, 13/11).
   Caminho previsto: `CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY` e `.bss` do Doom na PSRAM
 - [ ] Gravar o `doom1.wad` na partição `wad` e rodar o Doom
@@ -51,16 +57,17 @@ e, em qualquer caso, demonstração pelo simulador.
 ## Fase 2 — Contingência da tela (ADR-0013)
 - [ ] Decidir e, se for o caso, comprar o módulo ILI9341 SPI de 2,8" (conferir: ILI9341, SPI,
   pinos soldados, entrega até segunda-feira 16/11)
-- [ ] Componente `lcd_spi` com o contrato de `gfx.h` e escolha no `menuconfig` (reaproveita a
-  inicialização do ILI9341)
-- [ ] Teste de cores por SPI na placa
-- [ ] Launcher, Tetris e Doom na tela nova
+- [x] **PC** — componente `lcd_spi` com o contrato de `gfx.h` e escolha no `menuconfig`; o `lcd_spi.c`
+  real roda no `host_test/test_lcd_spi` contra um modelo do ILI9341: init, cores, ordem dos bytes,
+  recorte e paisagem corretos (16/11). `test_pinos` confere o `sdkconfig` gravado: sem conflito
+- [x] **placa** — a tela branca no S3 (16 e 17/11) era **mau contato: os pinos do S3 estavam sem solda**.
+  No ESP32-WROOM-32U, com pinos soldados, o mesmo módulo mostrou o menu e o Tetris (17/11, Fase 7)
+- [x] **placa** — barras de cor e launcher e Tetris na tela SPI (ESP32-WROOM-32U, 17/11)
+- [ ] Doom na tela SPI (Fase 9)
 
 ## Fase 3 — Botões definitivos
-- [ ] Decidir: MCP23017 (ADR-0012) ou botões em GPIO direto. Com a tela SPI sobram 8 GPIOs, e o
-  GPIO direto talvez baste no MVP
-- [ ] Se for MCP23017: pinos I²C do S3 e endereço (`hardware/pinos.md`); componente
-  `input_mcp23017` com a mesma interface de `input_gpio`
+- [x] MCP23017 (ADR-0012), com o GPIO direto como alternativa no `menuconfig`
+- [x] **PC** — pinos I²C (SDA 6, SCL 7), endereço 0x20 e componente `input_mcp23017` (`hardware/pinos.md`)
 - [ ] Jogar o Doom inteiro pelos botões físicos (RF02)
 
 ## Fase 4 — Software já escrito (resumo)
@@ -69,36 +76,49 @@ e, em qualquer caso, demonstração pelo simulador.
 - [x] **PC** — regras, fluxo e desenho do Tetris (`host_test`)
 - [x] **PC** — Doom (`doom_game`) e simulador (`firmware/sim/`), com WAD real
 - [ ] Doom na placa: os objetos compilam, **o link falha por DRAM** (Fase 1)
-- [ ] **PC** — `lcd_spi` (Fase 2)
+- [x] **PC** — `lcd_spi` (Fase 2, `host_test/test_lcd_spi`)
+- [x] **PC** — barras de teste do `main.c`: a linha 212 ficava preta (azul começava em `2*h/3`); corrigido
 
-## Fase 5 — Energia (SEM DECISÃO: RF04 e RF05)
-- [ ] Decidir se bateria e desligamento seguro entram no MVP e como (ADR-0012)
-- [ ] Se entrarem: leitura de tensão, carregamento no circuito real, rotina de desligamento
-  e 10 ciclos liga/desliga sem corrupção
+## Fase 5 — Energia (decidida na ADR-0014)
+- [x] **escrito** — bateria e liga/desliga entram, na própria PCB (RF04 e RF05 com critério de aceite)
+- O resto segue na Fase 9
 
 ## Fase 6 — Montagem física
-- [ ] Fiação definitiva / PCB perfurada
-- [ ] Case
-- [ ] Teste de autonomia real (só se a bateria entrar)
+- Substituída pela Fase 9 (placa perfurada de validação, PCB integrada e case a partir dela)
 
 ## Fase 7 — Fechamento (18/11)
 - [ ] Demonstração pelo **simulador** (Doom, Tetris e launcher) como garantia: gravar também um vídeo
+- [x] **PC** — Plano B pronto (`docs/plano-b.md`): `firmware/sim/rodar_simulador.bat` abre o simulador com
+  dois cliques e `empacotar_plano_b.bat` monta a pasta do pendrive (exe + SDL2.dll + WAD). Em 17/11: recompilado,
+  `make test-headless` passou e a pasta solta abriu o Doom a 63 quadros/s fora do MSYS2
+- [x] **Placa (tela)** — Reserva no ESP32-WROOM-32U (`firmware/compilar_esp32.ps1`, pinos em `hardware/pinos.md`):
+  menu + Tetris sem o Doom, 4 MB de flash, sem PSRAM. Em 17/11 compilou (194 KB), os testes do PC da tela e do
+  MCP23017 passaram com os pinos novos, gravou na COM6 e o **menu apareceu na tela**. Na placa de expansão, os
+  fios de dados vão na fileira **S** de cada GPIO (V = alimentação, G = GND)
+- [x] **Placa** — Botões direto nos GPIO do ESP32 (32, 33, 25, 14, 16, 17, 4, 13; `hardware/pinos.md`):
+  o MCP23017 se danificou num curto em 17/11. Em 17/11, na placa: menu na tela, entrar no Tetris e jogar com os
+  botões funcionou. No menu a seleção não se move porque, sem o Doom, ele tem um único item (o Tetris)
 - [ ] Relatório e slides: arquitetura, decisões e o **diagnóstico da bancada** (`docs/bancada.md`)
   como resultado, inclusive o caminho Raspberry Pi → dois ESP32 → S3 único → tela SPI
 - [ ] Ensaiar a apresentação
-- [ ] Revisar as ADRs 0008 a 0013 ("Proposta" → "Aceita"/"Superada") conforme a validação na placa
-
-### Plano proposto até 18/11 (revisar a cada dia)
-- **Sáb 14:** diagnóstico fechado e documentado; decidir a compra do módulo SPI.
-- **Dom 15:** commits pendentes; `lcd_spi` e teste de cores SPI (PC); gravar vídeo do simulador.
-- **Seg 16:** se o módulo chegou, ligar e ver cores; botões e launcher na tela.
-- **Ter 17:** Doom na placa (DRAM) se a tela funcionar; slides e ensaio de qualquer forma.
-- **Qua 18:** apresentação.
+- [x] Revisar as ADRs 0008 a 0013 (31/12): 0008 superada pela 0013; 0011 e 0013 aceitas; 0009 e 0010
+  seguem propostas até o Doom rodar na placa
 
 ## Fase 8 — Extensão condicional (ver ADR-0005)
-Só avança se as Fases 1 a 3 estiverem prontas antes do prazo.
-- [ ] Peanut-GB (Game Boy) integrado ao launcher; ROM só por dump de cartucho próprio
-- [ ] Walnut-CGB (Game Boy Color), se sobrar tempo depois
-- [ ] Áudio (I²S + MAX98357A)
-- [ ] microSD (ainda não comprado; o slot do shield paralelo compartilha pinos com a tela; o módulo
-  SPI traz o próprio slot, conferir pinos)
+O emulador de Game Boy passou para a Fase 9.
+- [ ] Walnut-CGB (Game Boy Color)
+- [ ] Áudio: espaço do MAX98357A na PCB (Fase 9); software e montagem depois
+- [ ] microSD: fora desta versão (o módulo SPI de 2,8" traz o próprio slot; conferir pinos se voltar)
+
+## Fase 9 — Protótipo com PCB própria (`docs/plano-prototipo.md`, ADR-0014)
+- [ ] Soldar os pinos do S3 e testar a tela do módulo com VCC em 3,3 V (jumper J1)
+- [ ] Esquema no KiCad em `hardware/pcb/` (S3 pela referência da Espressif, energia, tela, botões, som)
+- [ ] Conversa com o professor (revisão do esquema) e pergunta sobre a impressora 3D do departamento
+- [ ] Compras da validação (lista no plano)
+- [ ] Doom na placa: `.bss` na PSRAM, WAD gravado, retrato 240×150, quadros/s medidos
+- [ ] Placa perfurada com a energia em módulos: liga pela bateria, troca para o USB sem reiniciar, ADC confere
+- [ ] Padrões do `input_gpio` no mapa de GPIO da PCB
+- [ ] Layout no KiCad com pontos de teste e 0 Ω; revisão; orçamento real; pedido da PCB
+- [ ] Emulador Peanut-GB (ROM homebrew) no simulador e na placa
+- [ ] Case a partir do contorno da PCB (impressão 3D ou sanduíche de acrílico)
+- [ ] Montagem e teste da PCB: 1 h na bateria, 10 ciclos liga/desliga
