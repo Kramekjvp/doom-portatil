@@ -1,7 +1,9 @@
 # ADR-0013: Tela SPI como contingência
 
 ## Status
-Proposta — 2026-11-14. Depende da compra de um módulo SPI e de sua chegada antes de 18/11.
+Aceita — 2026-12-31. Proposta em 2026-11-14; o módulo SPI de 2,8" mostrou o menu e o Tetris na placa
+em 17/11/2026 (ESP32-WROOM-32U, `docs/tasks.md`). Substitui a ADR-0008. A PCB (ADR-0014) mantém este
+módulo, encaixado, alimentado com 3,3 V.
 
 ## Contexto
 A ADR-0008 escolheu o shield TFT 2,4" paralelo (i80). Na bancada de 14/11 (`docs/bancada.md`)

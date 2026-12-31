@@ -1,9 +1,10 @@
 # Pinos e pendências de hardware
 
-Placa: ESP32-S3 N16R8 DevKitC. Tela: shield TFT 2,4" ILI9341, 240×320, **paralelo de
-8 bits (i80)**, com touch resistivo e slot microSD (ADR-0008). Os pinos abaixo são os
-**padrões do código** e podem ser mudados em `idf.py menuconfig` (menus "LCD i80" e
-"Entrada: botões em GPIO direto").
+Placa: ESP32-S3 N16R8 DevKitC (e, como reserva, o ESP32-WROOM-32U, seção própria abaixo).
+Tela em uso: **módulo SPI ILI9341 de 2,8"** (ADR-0013). As seções do shield paralelo (i80) e do
+MCP23017 ficam como histórico: os dois saíram do projeto (ADR-0008 superada, ADR-0014). Os pinos
+abaixo são os **padrões do código** e podem ser mudados em `idf.py menuconfig`. O mapa de GPIO
+proposto para a PCB está em `docs/plano-prototipo.md`.
 
 Evite os pinos 0, 3, 19, 20 (strapping/USB), 26–37 (flash/PSRAM octal), 43–46; os 38 e 48
 podem ser o LED RGB, conforme a placa.

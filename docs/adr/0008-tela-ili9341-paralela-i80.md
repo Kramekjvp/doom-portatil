@@ -1,7 +1,9 @@
 # ADR-0008: Tela ILI9341 em paralelo de 8 bits (i80) no ESP32-S3
 
 ## Status
-Proposta — aguardando validação na placa (ver "Pendências de validação").
+Superada pela ADR-0013 (2026-12-31). O painel do shield paralelo nunca respondeu na bancada
+(`docs/bancada.md`); a tela do console passou a ser o módulo SPI. O driver `lcd_i80` fica no
+repositório como histórico.
 
 Data: 2026-10-16 (a decisão de seguir com a tela paralela foi tomada em
 2026-10-15). Substitui a ADR-0004 quanto à interface da tela. Relacionada
